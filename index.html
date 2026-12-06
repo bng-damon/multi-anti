@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🏰 乘數城堡大作戰 — 雙人對戰電子白板版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen Effects Overlay (Power Up Flash / Lightning) -->
+  <div id="powerup-flash-overlay" class="powerup-flash-overlay" aria-hidden="true"></div>
+
+  <!-- ================= SCREEN 1: HOME / SETUP ================= -->
+  <section id="screen-home" class="screen screen-home active">
+    <div class="sky-decor" aria-hidden="true">
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+      <div class="sun-glow"></div>
+    </div>
+
+    <div class="home-container">
+      <header class="home-header">
+        <div class="title-badge">✨ 東莞工商總會張煌偉小學 ✨</div>
+        <h1 class="game-title">
+          <span class="title-icon">🏰</span>
+          乘數城堡大作戰
+          <span class="title-icon">💣</span>
+        </h1>
+        <p class="game-subtitle">快答發炮・護盾防守・三連勝啟動強力破盾炮！</p>
+        <button id="home-sound-btn" class="sound-pill-btn" type="button" aria-label="切換音效">
+          <span class="sound-icon">🔊</span>
+          <span class="sound-label">音效開啟</span>
+        </button>
+      </header>
+
+      <div class="setup-grid">
+        <!-- Card 1: Team Names -->
+        <div class="setup-card teams-card">
+          <h2 class="card-title"><span class="step-badge">1</span> 雙方隊伍名稱</h2>
+          <div class="team-inputs-row">
+            <div class="team-input-box team-a-box">
+              <div class="team-avatar">🛡️</div>
+              <label for="input-team-a">左邊・A 隊名稱</label>
+              <input id="input-team-a" type="text" maxlength="10" value="藍星騎士隊" placeholder="輸入 A 隊名字" autocomplete="off" />
+            </div>
+            <div class="vs-circle">VS</div>
+            <div class="team-input-box team-b-box">
+              <div class="team-avatar">🔥</div>
+              <label for="input-team-b">右邊・B 隊名稱</label>
+              <input id="input-team-b" type="text" maxlength="10" value="紅炎魔法隊" placeholder="輸入 B 隊名字" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Multiplication Tables (2-9) -->
+        <div class="setup-card tables-card">
+          <div class="card-title-row">
+            <h2 class="card-title"><span class="step-badge">2</span> 選擇練習乘數 (2–9)</h2>
+            <div class="quick-select-group">
+              <button type="button" class="mini-chip-btn" data-preset="all">全選</button>
+              <button type="button" class="mini-chip-btn" data-preset="low">2–5</button>
+              <button type="button" class="mini-chip-btn" data-preset="high">6–9</button>
+              <button type="button" class="mini-chip-btn" data-preset="clear">清除</button>
+            </div>
+          </div>
+          <div class="tables-grid" id="tables-grid">
+            <button type="button" class="table-pill selected" data-table="2"><span>×2</span><small>2的乘數</small></button>
+            <button type="button" class="table-pill selected" data-table="3"><span>×3</span><small>3的乘數</small></button>
+            <button type="button" class="table-pill selected" data-table="4"><span>×4</span><small>4的乘數</small></button>
+            <button type="button" class="table-pill selected" data-table="5"><span>×5</span><small>5的乘數</small></button>
+            <button type="button" class="table-pill" data-table="6"><span>×6</span><small>6的乘數</small></button>
+            <button type="button" class="table-pill" data-table="7"><span>×7</span><small>7的乘數</small></button>
+            <button type="button" class="table-pill" data-table="8"><span>×8</span><small>8的乘數</small></button>
+            <button type="button" class="table-pill" data-table="9"><span>×9</span><small>9的乘數</small></button>
+          </div>
+          <p id="tables-hint" class="tables-hint">已選：2, 3, 4, 5 的乘數表（可單選或多選）</p>
+        </div>
+
+        <!-- Card 3: Battle Mode -->
+        <div class="setup-card mode-card">
+          <h2 class="card-title"><span class="step-badge">3</span> 選擇比賽模式</h2>
+          <div class="mode-options">
+            <button type="button" class="mode-btn selected" data-mode="endless" id="mode-endless-btn">
+              <div class="mode-icon">⚔️</div>
+              <div class="mode-info">
+                <strong>一戰到底</strong>
+                <span>攻破對方全部 10 個城堡 Block 分勝負</span>
+              </div>
+            </button>
+            <button type="button" class="mode-btn" data-mode="timed" id="mode-timed-btn">
+              <div class="mode-icon">⏱️</div>
+              <div class="mode-info">
+                <strong>時間賽</strong>
+                <span>限時對決，時間到比剩餘 Block → 答對題數</span>
+              </div>
+            </button>
+          </div>
+
+          <div id="time-picker-panel" class="time-picker-panel hidden">
+            <div class="time-presets">
+              <button type="button" class="time-preset-btn" data-seconds="60">1 分鐘</button>
+              <button type="button" class="time-preset-btn selected" data-seconds="120">2 分鐘</button>
+              <button type="button" class="time-preset-btn" data-seconds="180">3 分鐘</button>
+              <button type="button" class="time-preset-btn" data-seconds="300">5 分鐘</button>
+            </div>
+            <div class="custom-time-stepper">
+              <span>自訂時間：</span>
+              <button type="button" id="time-minus-btn" class="stepper-btn">−30秒</button>
+              <strong id="selected-time-display">02:00</strong>
+              <button type="button" id="time-plus-btn" class="stepper-btn">+30秒</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Rules Strip + Start CTA -->
+      <div class="home-footer">
+        <div class="rules-strip">
+          <div class="rule-item"><span>🎯</span> <strong>快答發炮：</strong>先答對即可發炮，慢方有 3 秒補答贏取保護罩</div>
+          <div class="rule-item"><span>🛡️</span> <strong>保護罩：</strong>慢但答對擋住普通炮；答錯或超時扣 1 Block</div>
+          <div class="rule-item"><span>⚡</span> <strong>三連勝 Power Up：</strong>第 3 題立即發射破盾炮！破盾扣 1、對方答錯加碼扣 2 Block</div>
+        </div>
+        <button id="start-battle-btn" class="start-battle-btn" type="button">
+          <span>🚀 開始城堡大作戰！</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 2: BATTLE ARENA ================= -->
+  <section id="screen-battle" class="screen screen-battle">
+    <!-- Top HUD -->
+    <header class="battle-hud">
+      <div class="hud-team hud-team-a">
+        <div class="hud-team-badge">🛡️</div>
+        <div class="hud-team-meta">
+          <div class="hud-team-name" id="hud-name-a">藍星騎士隊</div>
+          <div class="hud-team-stats">
+            <span class="score-pill">⭐ <strong id="hud-score-a">0</strong> 分</span>
+            <span class="hp-pill">🏰 <strong id="hud-hp-a">10</strong>/10</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-meta-row">
+          <span class="round-pill" id="hud-round">第 1 題</span>
+          <span class="timer-pill" id="hud-timer">⚔️ 一戰到底</span>
+          <button id="battle-sound-btn" class="icon-hud-btn" type="button" title="音效開關" aria-label="音效開關">🔊</button>
+          <button id="battle-pause-btn" class="icon-hud-btn" type="button" title="暫停" aria-label="暫停">⏸️</button>
+          <button id="battle-home-btn" class="icon-hud-btn" type="button" title="返回首頁" aria-label="返回首頁">🏠</button>
+        </div>
+
+        <div class="question-board" id="question-board">
+          <span class="question-text" id="question-text">7 × 8 = ?</span>
+        </div>
+      </div>
+
+      <div class="hud-team hud-team-b">
+        <div class="hud-team-meta right-align">
+          <div class="hud-team-name" id="hud-name-b">紅炎魔法隊</div>
+          <div class="hud-team-stats">
+            <span class="hp-pill">🏰 <strong id="hud-hp-b">10</strong>/10</span>
+            <span class="score-pill">⭐ <strong id="hud-score-b">0</strong> 分</span>
+          </div>
+        </div>
+        <div class="hud-team-badge">🔥</div>
+      </div>
+    </header>
+
+    <!-- Middle Battlefield Stage -->
+    <main class="battlefield" id="battlefield">
+      <!-- Background scenery -->
+      <div class="bf-sky" aria-hidden="true">
+        <div class="bf-cloud bf-cloud-1"></div>
+        <div class="bf-cloud bf-cloud-2"></div>
+      </div>
+      <div class="bf-hills" aria-hidden="true"></div>
+      <div class="bf-ground" aria-hidden="true"></div>
+
+      <!-- Canvas for cannonballs, explosions, shield shatter, particles -->
+      <canvas id="fx-canvas" class="fx-canvas"></canvas>
+
+      <!-- Left Fort (Team A) -->
+      <div class="fort fort-a" id="fort-a">
+        <div class="streak-meter" id="streak-meter-a">
+          <span class="streak-label">連勝蓄力</span>
+          <div class="streak-pips">
+            <span class="pip" data-pip="1">⚡</span>
+            <span class="pip" data-pip="2">⚡</span>
+            <span class="pip" data-pip="3">🔥</span>
+          </div>
+        </div>
+
+        <div class="fort-stage">
+          <div class="castle-wrapper" id="castle-wrapper-a">
+            <div class="castle-flag flag-a">🚩</div>
+            <div class="castle-grid castle-a" id="castle-grid-a" aria-label="A隊城堡"></div>
+            <div class="castle-base"></div>
+            <div class="shield-dome shield-a" id="shield-a">
+              <span class="shield-badge">🛡️ 保護罩</span>
+            </div>
+            <div class="damage-float" id="damage-float-a"></div>
+          </div>
+
+          <div class="cannon-unit cannon-a" id="cannon-a">
+            <div class="cannon-aura"></div>
+            <div class="cannon-barrel">
+              <div class="cannon-muzzle" id="muzzle-a"></div>
+            </div>
+            <div class="cannon-wheel"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Arena Alerts (Countdown & Action Callout) -->
+      <div class="center-alerts">
+        <div class="countdown-banner hidden" id="countdown-banner">
+          <div class="countdown-ring">
+            <span id="countdown-num">3</span>
+          </div>
+          <div class="countdown-msg" id="countdown-msg">B 隊快補答拿保護罩！</div>
+        </div>
+
+        <div class="action-callout hidden" id="action-callout">
+          <div class="callout-title" id="callout-title">🔥 POWER UP！</div>
+          <div class="callout-sub" id="callout-sub">強力破盾炮發射！</div>
+        </div>
+      </div>
+
+      <!-- Right Fort (Team B) -->
+      <div class="fort fort-b" id="fort-b">
+        <div class="streak-meter" id="streak-meter-b">
+          <span class="streak-label">連勝蓄力</span>
+          <div class="streak-pips">
+            <span class="pip" data-pip="1">⚡</span>
+            <span class="pip" data-pip="2">⚡</span>
+            <span class="pip" data-pip="3">🔥</span>
+          </div>
+        </div>
+
+        <div class="fort-stage">
+          <div class="cannon-unit cannon-b" id="cannon-b">
+            <div class="cannon-aura"></div>
+            <div class="cannon-barrel">
+              <div class="cannon-muzzle" id="muzzle-b"></div>
+            </div>
+            <div class="cannon-wheel"></div>
+          </div>
+
+          <div class="castle-wrapper" id="castle-wrapper-b">
+            <div class="castle-flag flag-b">🚩</div>
+            <div class="castle-grid castle-b" id="castle-grid-b" aria-label="B隊城堡"></div>
+            <div class="castle-base"></div>
+            <div class="shield-dome shield-b" id="shield-b">
+              <span class="shield-badge">🛡️ 保護罩</span>
+            </div>
+            <div class="damage-float" id="damage-float-b"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Dual Keypads (Left: Team A, Right: Team B) -->
+    <section class="controls-deck">
+      <!-- Team A Pad -->
+      <div class="pad-panel pad-a" id="pad-panel-a" data-team="a">
+        <div class="pad-header">
+          <span class="pad-team-tag">🛡️ <span id="pad-name-a">藍星騎士隊</span></span>
+          <span class="pad-status" id="pad-status-a">準備作答</span>
+        </div>
+        <div class="answer-display" id="answer-display-a">
+          <span class="answer-placeholder">輸入答案</span>
+        </div>
+        <div class="keypad-grid" id="keypad-a">
+          <button type="button" class="key-btn" data-team="a" data-key="7">7</button>
+          <button type="button" class="key-btn" data-team="a" data-key="8">8</button>
+          <button type="button" class="key-btn" data-team="a" data-key="9">9</button>
+          <button type="button" class="key-btn" data-team="a" data-key="4">4</button>
+          <button type="button" class="key-btn" data-team="a" data-key="5">5</button>
+          <button type="button" class="key-btn" data-team="a" data-key="6">6</button>
+          <button type="button" class="key-btn" data-team="a" data-key="1">1</button>
+          <button type="button" class="key-btn" data-team="a" data-key="2">2</button>
+          <button type="button" class="key-btn" data-team="a" data-key="3">3</button>
+          <button type="button" class="key-btn key-del" data-team="a" data-key="del">⌫ 刪除</button>
+          <button type="button" class="key-btn" data-team="a" data-key="0">0</button>
+          <button type="button" class="key-btn key-enter" data-team="a" data-key="enter">💣 發射</button>
+        </div>
+      </div>
+
+      <!-- Middle Spacer / Divider -->
+      <div class="deck-divider" aria-hidden="true">
+        <div class="divider-badge">VS</div>
+      </div>
+
+      <!-- Team B Pad -->
+      <div class="pad-panel pad-b" id="pad-panel-b" data-team="b">
+        <div class="pad-header">
+          <span class="pad-team-tag">🔥 <span id="pad-name-b">紅炎魔法隊</span></span>
+          <span class="pad-status" id="pad-status-b">準備作答</span>
+        </div>
+        <div class="answer-display" id="answer-display-b">
+          <span class="answer-placeholder">輸入答案</span>
+        </div>
+        <div class="keypad-grid" id="keypad-b">
+          <button type="button" class="key-btn" data-team="b" data-key="7">7</button>
+          <button type="button" class="key-btn" data-team="b" data-key="8">8</button>
+          <button type="button" class="key-btn" data-team="b" data-key="9">9</button>
+          <button type="button" class="key-btn" data-team="b" data-key="4">4</button>
+          <button type="button" class="key-btn" data-team="b" data-key="5">5</button>
+          <button type="button" class="key-btn" data-team="b" data-key="6">6</button>
+          <button type="button" class="key-btn" data-team="b" data-key="1">1</button>
+          <button type="button" class="key-btn" data-team="b" data-key="2">2</button>
+          <button type="button" class="key-btn" data-team="b" data-key="3">3</button>
+          <button type="button" class="key-btn key-del" data-team="b" data-key="del">⌫ 刪除</button>
+          <button type="button" class="key-btn" data-team="b" data-key="0">0</button>
+          <button type="button" class="key-btn key-enter" data-team="b" data-key="enter">💣 發射</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <h2>⏸️ 比賽暫停中</h2>
+        <p>休息一下，準備好就可以繼續對戰！</p>
+        <div class="modal-actions">
+          <button id="resume-btn" class="btn-primary" type="button">▶️ 繼續對戰</button>
+          <button id="restart-from-pause-btn" class="btn-secondary" type="button">🔄 重新開始</button>
+          <button id="quit-to-home-btn" class="btn-ghost" type="button">🏠 返回首頁</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 3: SUMMARY ================= -->
+  <section id="screen-summary" class="screen screen-summary">
+    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+    <div class="summary-container">
+      <header class="winner-banner" id="winner-banner">
+        <div class="trophy-icon">🏆</div>
+        <h1 id="winner-title">藍星騎士隊 獲勝！</h1>
+        <p id="winner-reason">成功攻破對方全部 10 個城堡 Block！</p>
+      </header>
+
+      <div class="summary-teams-grid">
+        <!-- Team A Stats -->
+        <article class="summary-team-card summary-card-a" id="summary-card-a">
+          <div class="summary-card-head">
+            <span class="summary-avatar">🛡️</span>
+            <div>
+              <h2 id="sum-name-a">藍星騎士隊</h2>
+              <span class="winner-tag hidden" id="sum-crown-a">👑 勝利隊伍</span>
+            </div>
+            <div class="summary-score-box">
+              <strong id="sum-score-a">0</strong>
+              <small>總分</small>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <span class="stat-label">剩餘城堡</span>
+              <strong id="sum-blocks-a">10 / 10</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">答對率</span>
+              <strong id="sum-acc-a">0%</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">答對 / 題數</span>
+              <strong id="sum-correct-a">0 / 0</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">平均反應</span>
+              <strong id="sum-speed-a">-- 秒</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">發炮 / 破盾</span>
+              <strong id="sum-shots-a">0 / 0</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">保護罩擋炮</span>
+              <strong id="sum-shields-a">0 次</strong>
+            </div>
+          </div>
+
+          <div class="review-box" id="review-box-a"></div>
+        </article>
+
+        <!-- Team B Stats -->
+        <article class="summary-team-card summary-card-b" id="summary-card-b">
+          <div class="summary-card-head">
+            <span class="summary-avatar">🔥</span>
+            <div>
+              <h2 id="sum-name-b">紅炎魔法隊</h2>
+              <span class="winner-tag hidden" id="sum-crown-b">👑 勝利隊伍</span>
+            </div>
+            <div class="summary-score-box">
+              <strong id="sum-score-b">0</strong>
+              <small>總分</small>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <span class="stat-label">剩餘城堡</span>
+              <strong id="sum-blocks-b">10 / 10</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">答對率</span>
+              <strong id="sum-acc-b">0%</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">答對 / 題數</span>
+              <strong id="sum-correct-b">0 / 0</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">平均反應</span>
+              <strong id="sum-speed-b">-- 秒</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">發炮 / 破盾</span>
+              <strong id="sum-shots-b">0 / 0</strong>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">保護罩擋炮</span>
+              <strong id="sum-shields-b">0 次</strong>
+            </div>
+          </div>
+
+          <div class="review-box" id="review-box-b"></div>
+        </article>
+      </div>
+
+      <footer class="summary-actions">
+        <button id="play-again-btn" class="btn-primary big-action-btn" type="button">🔄 原班人馬再戰一局</button>
+        <button id="practice-weak-btn" class="btn-warning big-action-btn hidden" type="button">🎯 專攻錯題乘數再戰</button>
+        <button id="back-home-btn" class="btn-secondary big-action-btn" type="button">🏠 返回首頁重新設定</button>
+      </footer>
+    </div>
+  </section>
+
+  <script src="sound.js"></script>
+  <script src="effects.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
